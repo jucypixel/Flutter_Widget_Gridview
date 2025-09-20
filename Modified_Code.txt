@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Custom Grid Demo',
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: const CustomGridScreen(),
+    );
+  }
+}
+
+class CustomGridScreen extends StatefulWidget {
+  const CustomGridScreen({super.key});
+
+  @override
+  State<CustomGridScreen> createState() => _CustomGridScreenState();
+}
+
+class _CustomGridScreenState extends State<CustomGridScreen> {
+  // Example data
+  final List<String> items = List.generate(20, (index) => "Item ${index + 1}");
+
+  // To track selected items
+  final Set<int> selectedIndexes = {};
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Custom Interactive Grid"),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(10),
+        child: GridView.custom(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3, // Number of columns
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            childAspectRatio: 1, // Square items
+          ),
+          childrenDelegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final isSelected = selectedIndexes.contains(index);
+
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    if (isSelected) {
+                      selectedIndexes.remove(index);
+                    } else {
+                      selectedIndexes.add(index);
+                    }
+                  });
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("${items[index]} tapped!"),
+                      duration: const Duration(milliseconds: 500),
+                    ),
+                  );
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  decoration: BoxDecoration(
+                    color: isSelected ? Colors.blueAccent : Colors.grey[200],
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(
+                      color: isSelected ? Colors.blue : Colors.black26,
+                      width: 2,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      items[index],
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : Colors.black87,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+            childCount: items.length,
+          ),
+        ),
+      ),
+    );
+  }
+}
